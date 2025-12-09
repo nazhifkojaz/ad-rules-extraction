@@ -37,7 +37,7 @@ uv sync --extra test
 ### Run the API Server
 
 ```bash
-# Method 1: Using main.py
+# Using main.py
 python main.py
 ```
 
@@ -78,6 +78,108 @@ curl http://localhost:8000/health
 | `/evaluate` | POST | Evaluate aircraft against AD |
 
 ## Usage
+
+### API Endpoints
+
+The API is designed for integration with n8n workflows, but can be used directly via HTTP requests.
+
+#### 1. Extract Text from PDF
+
+```bash
+curl -X POST http://localhost:8000/convert_to_pdf \
+  -F "file=@data/EASA_AD_2025-0254_1.pdf"
+```
+
+Response:
+```json
+{
+  "success": true,
+  "filename": "EASA_AD_2025-0254_1.pdf",
+  "page_count": 5,
+  "text": "Full extracted text from PDF..."
+}
+```
+
+#### 2. Validate LLM-Extracted AD Data
+
+```bash
+curl -X POST http://localhost:8000/validate \
+  -H "Content-Type: application/json" \
+  -d @data/schema_example.json
+```
+
+Success response (200):
+```json
+{
+  "valid": true,
+  "message": "Validation successful",
+  "data": {
+    "ad_id": "FAA-AD-2024-15-22",
+    "ad_number": "2024-15-22",
+    "authority": "FAA",
+    ...
+  }
+}
+```
+
+Validation error response (422):
+```json
+{
+  "valid": false,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "type": "missing",
+      "loc": ["issue_date"],
+      "msg": "Field required"
+    }
+  ]
+}
+```
+
+#### 3. Merge Validated AD to Database
+
+```bash
+curl -X POST http://localhost:8000/merge \
+  -H "Content-Type: application/json" \
+  -d @data/schema_example.json
+```
+
+Use `?overwrite=true` to replace existing ADs with the same ID.
+
+#### 4. Evaluate Aircraft Against AD
+
+```bash
+curl -X POST http://localhost:8000/evaluate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "aircraft_model": "A320-214",
+    "msn": "5234",
+    "modifications": [],
+    "service_bulletins": [],
+    "flight_hours": 1500,
+    "ad_id": "EASA-AD-2025-0254"
+  }'
+```
+
+Response:
+```json
+{
+  "result": "Affected",
+  "reason": "Aircraft matches all criteria for this AD",
+  "ad_id": "EASA-AD-2025-0254",
+  "ad_title": "Airworthiness Directives; Airbus S.A.S. A320 and A321...",
+  "aircraft": {
+    "model": "A320-214",
+    "msn": "5234"
+  }
+}
+```
+
+**Possible Results:**
+- `"Affected"` - Aircraft is affected by the AD
+- `"Not affected"` - Aircraft matches model but is excluded (has mod/SB, outside constraints)
+- `"Not applicable"` - Aircraft model is not covered by the AD
 
 ### CLI Tools
 
@@ -167,6 +269,8 @@ ad-rules-extraction/
 │   └── ad_extraction_workflow.json # n8n workflow template
 ├── main.py                    # API server entry point
 ├── evaluate_cli.py            # CLI evaluation tool
+├── REAMDE.md                  # Project documentation
+├── report.md                  # My thoughts and report on the project
 ├── pyproject.toml             # Project dependencies
 └── pytest.ini                 # Test configuration
 ```
