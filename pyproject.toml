@@ -1,0 +1,22 @@
+[project]
+name = "ad-rules-extraction"
+version = "0.1.0"
+description = "Airworthiness Directive rules extraction and validation API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.124.0",
+    "pydantic>=2.12.5",
+    "pypdf2>=3.0.1",
+    "python-multipart>=0.0.20",
+    "uvicorn>=0.38.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-asyncio>=0.21.0",
+    "httpx>=0.24.0",
+    "pytest-mock>=3.11.0",
+]
