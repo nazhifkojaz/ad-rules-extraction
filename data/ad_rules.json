@@ -1,0 +1,123 @@
+{
+    "ads": [
+        {
+            "ad_number": "2025-0254",
+            "authority": "EASA",
+            "issue_date": "2025-11-17",
+            "effective_date": "2025-12-08",
+            "title": "Airworthiness Directives; Airbus S.A.S. A320 and A321 Aeroplanes; Wing \u2013 Main Landing Gear Retraction Actuator Fitting \u2013 Inspection",
+            "ata_chapter": "57",
+            "raw_applicability_text": "Airbus A320 -211, A320 -212, A320 -214, A320 -215, A320 -216, A320 -231, A320 -232 and A320 -233 aeroplanes, all manufacturer serial numbers (MSN) , except those on which Airbus modification (mod) 24591 has been embodied in production or those which have accomplished Airbus SB A320 -57-1089 at Revision 04 in service ; and Airbus A321 -111, A321 -112 and A321 -131, all MSN, except those on which Airbus mod 24 977 has been embodied in production .",
+            "applicability_rules": [
+                {
+                    "aircraft_models": [
+                        "A320-211",
+                        "A320-212",
+                        "A320-214",
+                        "A320-215",
+                        "A320-216",
+                        "A320-231",
+                        "A320-232",
+                        "A320-233"
+                    ],
+                    "msn_constraints": [],
+                    "required_modifications": [],
+                    "excluded_if_modifications": [
+                        "24591"
+                    ],
+                    "required_service_bulletins": [],
+                    "excluded_if_service_bulletins": [
+                        {
+                            "sb_number": "A320-57-1089",
+                            "revision": "04"
+                        }
+                    ],
+                    "manufacturing_date_constraints": null,
+                    "flight_hours_constraints": null,
+                    "flight_cycles_constraints": null,
+                    "notes": null
+                },
+                {
+                    "aircraft_models": [
+                        "A321-111",
+                        "A321-112",
+                        "A321-131"
+                    ],
+                    "msn_constraints": [],
+                    "required_modifications": [],
+                    "excluded_if_modifications": [
+                        "24977"
+                    ],
+                    "required_service_bulletins": [],
+                    "excluded_if_service_bulletins": [],
+                    "manufacturing_date_constraints": null,
+                    "flight_hours_constraints": null,
+                    "flight_cycles_constraints": null,
+                    "notes": null
+                }
+            ],
+            "supersedes": [
+                {
+                    "ad_number": "2007-0162",
+                    "authority": "EASA",
+                    "ad_id": "EASA-AD-2007-0162"
+                },
+                {
+                    "ad_number": "2014-0169",
+                    "authority": "EASA",
+                    "ad_id": "EASA-AD-2014-0169"
+                }
+            ],
+            "superseded_by": null,
+            "remarks": "This AD is re-published to correct the effective date of this AD.",
+            "ad_id": "EASA-AD-2025-0254"
+        },
+        {
+            "ad_number": "2025-23-53",
+            "authority": "FAA",
+            "issue_date": "2025-11-20",
+            "effective_date": "2025-12-01",
+            "title": "Airworthiness Directives; The Boeing Company Airplanes",
+            "ata_chapter": "54",
+            "raw_applicability_text": "This emergency AD applies to all The Boeing Company airplanes, certificated in any category, as identified in paragraphs (c)(1) through (3) of this emergency AD.\n(1) Model MD-11 and MD-11F airplanes.\n(2) Model MD-10-10F and MD-10-30F airplanes.\n(3) Model DC-10-10, DC-10-10F, DC-10-15, DC-10-30, DC-10-30F (KC-10A and KDC-10), DC-10-40, and DC-10-40F airplanes.",
+            "applicability_rules": [
+                {
+                    "aircraft_models": [
+                        "MD-11",
+                        "MD-11F",
+                        "MD-10-10F",
+                        "MD-10-30F",
+                        "DC-10-10",
+                        "DC-10-10F",
+                        "DC-10-15",
+                        "DC-10-30",
+                        "DC-10-30F",
+                        "KC-10A",
+                        "KDC-10",
+                        "DC-10-40",
+                        "DC-10-40F"
+                    ],
+                    "msn_constraints": [],
+                    "required_modifications": [],
+                    "excluded_if_modifications": [],
+                    "required_service_bulletins": [],
+                    "excluded_if_service_bulletins": [],
+                    "manufacturing_date_constraints": null,
+                    "flight_hours_constraints": null,
+                    "flight_cycles_constraints": null,
+                    "notes": null
+                }
+            ],
+            "supersedes": [
+                {
+                    "ad_number": "2025-23-51",
+                    "authority": "FAA",
+                    "ad_id": "FAA-AD-2025-23-51"
+                }
+            ],
+            "superseded_by": null,
+            "remarks": "This emergency AD was prompted by an accident where the left-hand engine and pylon detached from the airplane during takeoff and a determination that additional airplane models are subject to the same unsafe condition. The cause of the detachment is currently under investigation. The unsafe condition could result in loss of continued safe flight and landing. The FAA considers this emergency AD to be an interim action. If final action is later identified, the FAA might consider further rulemaking then.",
+            "ad_id": "FAA-AD-2025-23-53"
+        }
+    ]
+}

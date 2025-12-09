@@ -1,0 +1,43 @@
+{
+    "ad_number": "2024-15-22",
+    "authority": "FAA",
+    "issue_date": "2024-08-10",
+    "effective_date": "2024-09-01",
+    "title": "Airworthiness Directives; The Boeing Company Model 737-800 Airplanes",
+    "ata_chapter": "57",
+    "raw_applicability_text": "This AD applies to Airbus A320-211 and A320-212 aircraft. Aircraft with modification 24591 embodied or with Service Bulletin A320-57-1089 Revision 04 or later are excluded. Aircraft with less than 1000 flight hours are excluded.",
+    "applicability_rules": [
+        {
+            "aircraft_models": ["A320-211", "A320-212"],
+            "msn_constraints": [],
+            "required_modifications": [],
+            "excluded_if_modifications": ["24591"],
+            "required_service_bulletins": [],
+            "excluded_if_service_bulletins": [
+                {
+                    "sb_number": "A320-57-1089",
+                    "revision": "04"
+                }
+            ],
+            "manufacturing_date_constraints": null,
+            "flight_hours_constraints": {
+                "min": 1000,
+                "max": null
+            },
+            "flight_cycles_constraints": null,
+            "notes": null
+        }
+    ],
+    "supersedes": [
+        {
+            "ad_number": "2023-12-05",
+            "authority": "FAA"
+        },
+        {
+            "ad_number": "2022-18-33",
+            "authority": "FAA"
+        }
+    ],
+    "superseded_by": null,
+    "remarks": null
+}
