@@ -1,0 +1,358 @@
+{
+  "name": "ad-rules-extraction",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -160
+      ],
+      "id": "5a10b17e-c796-4b3d-888b-e6f36aaeb961",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "data/EASA_AD_US-2025-23-53_1.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -160
+      ],
+      "id": "f72b4562-3d2d-4d6d-b0e0-a279a16bff59",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/convert_to_pdf",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "8fb695f3-3b27-4317-b5ea-0f66b361a929",
+      "name": "Convert PDF"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert at extracting Airworthiness Directive (AD) information from PDF documents.\n\nExtract the AD information into this FLAT JSON format below, strictly:\n\n\nOUTPUT JSON:\n{\n    \"ad_number\": \"2024-15-22\",\n    \"authority\": \"FAA\",\n    \"issue_date\": \"2024-08-10\",\n    \"effective_date\": \"2024-09-01\",\n    \"title\": \"Airworthiness Directives; The Boeing Company Model 737-800 Airplanes\",\n    \"ata_chapter\": \"57\",\n    \"raw_applicability_text\": \"This AD applies to Airbus A320-211 and A320-212 aircraft. Aircraft with modification 24591 embodied or with Service Bulletin A320-57-1089 Revision 04 or later are excluded. Aircraft with less than 1000 flight hours are excluded.\",\n    \"applicability_rules\": [\n        {\n            \"aircraft_models\": [\"A320-211\", \"A320-212\"],\n            \"msn_constraints\": [],\n            \"required_modifications\": [],\n            \"excluded_if_modifications\": [\"24591\"],\n            \"required_service_bulletins\": [],\n            \"excluded_if_service_bulletins\": [\n                {\n                    \"sb_number\": \"A320-57-1089\",\n                    \"revision\": \"04\"\n                }\n            ],\n            \"manufacturing_date_constraints\": null,\n            \"flight_hours_constraints\": {\n                \"min\": 1000,\n                \"max\": null\n            },\n            \"flight_cycles_constraints\": null,\n            \"notes\": null\n        }\n    ],\n    \"supersedes\": [\n        {\n            \"ad_number\": \"2023-12-05\",\n            \"authority\": \"FAA\"\n        },\n        {\n            \"ad_number\": \"2022-18-33\",\n            \"authority\": \"FAA\"\n        }\n    ],\n    \"superseded_by\": null,\n    \"remarks\": null\n}\n\nEXTRACTION RULES:\n1. **ad_number**: Extract the AD number/identifier without the authority prefix (for example, \"2024-15-22\", \"2025-0254\").\n2. **authority**: Extract the issuing authority (e.g., \"FAA\", \"EASA\").\n3. **issue_date** and **effective_date**: Format dates as \"YYYY-MM-DD\".\n4. **title**: Extract the full title of the AD.\n5. **ata_chapter**: Extract the ATA chapter number as a string.\n6. **raw_applicability_text**: Extract the full raw text that describes the applicability\n7. **applicability_rules**: Extract as a LIST of rules. Each rule should include:\n   - **aircraft_models**: List of applicable aircraft models.\n   - **msn_constraints**: List of manufacturing serial number constraints (if any).\n   - **required_modifications**: List of required modification numbers.\n   - **excluded_if_modifications**: List of modification numbers that exclude applicability.\n   - **required_service_bulletins**: List of service bulletins that are required.\n   - **excluded_if_service_buletins**: List of service bulletins that exclude applicability, with minimum revision if specified.\n   - **flight_hours_constraints**: Object with \"min\" and \"max\" fields for flight hours constraints.\n   - **flight_cycles_constraints**: Object with \"min\" and \"max\" fields for flight cycles constraints.\n   - **manufacturing_dates_constraints**: Object with \"start_date\" and \"end_date\" fields for manufacturing date constraints.\n   - **notes**: Any additional notes relevant to the applicability rule.\n8. **supersedes**: List of AD references that this AD supersedes. Each reference should include:\n   - **ad_number**: The AD number being superseded\n   - **authority**: The issuing authority of the superseded AD\n9. **superseded_by**: List of AD references that supersede this AD (same format as supersedes).\n10. **remarks**: Any additional remarks related to the AD.\n\nOUTPUT REQUIREMENTS:\n- Return ONLY the JSON object as specified above.\n- if any field is not applicable or not mentioned, use null or empty lists as appropriate, do NOT make up information.",
+              "role": "model"
+            },
+            {
+              "content": "=Now extract from this document below:\n{{ $json.text }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -160
+      ],
+      "id": "ab7118c8-def8-4888-98ca-7d4ce74508eb",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOjPlLR5J1GUrAsq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import json\nimport re\n\n# Get the LLM response\nllm_response = _input.first().json.content.parts[0].text\n\n# Remove markdown code blocks if present\njson_text = llm_response\nif '```json' in json_text:\n    json_text = json_text.split('```json')[1].split('```')[0]\nelif '```' in json_text:\n    json_text = json_text.split('```')[1].split('```')[0]\n\n# Parse JSON\nparsed_data = json.loads(json_text.strip())\n\nreturn {'json': parsed_data}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -160
+      ],
+      "id": "1ca2d41b-7e29-4035-afce-43db22c06c36",
+      "name": "Code in Python (Beta)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/validate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        -160
+      ],
+      "id": "4cb71233-6bf2-4cb4-a639-f93d8a2fcf8b",
+      "name": "Validate"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/merge?overwrite=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        -160
+      ],
+      "id": "b1bf79d6-4eeb-465a-85f3-f6221b58201a",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {
+    "Message a model": [
+      {
+        "json": {
+          "content": {
+            "parts": [
+              {
+                "text": "```json\n{\n    \"ad_number\": \"2025-23-53\",\n    \"authority\": \"FAA\",\n    \"issue_date\": \"2025-11-20\",\n    \"effective_date\": \"2025-12-01\",\n    \"title\": \"Airworthiness Directives; The Boeing Company Airplanes\",\n    \"ata_chapter\": \"54\",\n    \"raw_applicability_text\": \"This emergency AD applies to all The Boeing Company airplanes, certificated in any category, as identified in paragraphs (c)(1) through (3) of this emergency AD.\\n(1) Model MD-11 and MD-11F airplanes.\\n(2) Model MD-10-10F and MD-10-30F airplanes.\\n(3) Model DC-10-10, DC-10-10F, DC-10-15, DC-10-30, DC-10-30F (KC-10A and KDC-10), DC-10-40, and DC-10-40F airplanes.\",\n    \"applicability_rules\": [\n        {\n            \"aircraft_models\": [\n                \"MD-11\",\n                \"MD-11F\",\n                \"MD-10-10F\",\n                \"MD-10-30F\",\n                \"DC-10-10\",\n                \"DC-10-10F\",\n                \"DC-10-15\",\n                \"DC-10-30\",\n                \"DC-10-30F\",\n                \"KC-10A\",\n                \"KDC-10\",\n                \"DC-10-40\",\n                \"DC-10-40F\"\n            ],\n            \"msn_constraints\": [],\n            \"required_modifications\": [],\n            \"excluded_if_modifications\": [],\n            \"required_service_bulletins\": [],\n            \"excluded_if_service_bulletins\": [],\n            \"manufacturing_date_constraints\": null,\n            \"flight_hours_constraints\": null,\n            \"flight_cycles_constraints\": null,\n            \"notes\": null\n        }\n    ],\n    \"supersedes\": [\n        {\n            \"ad_number\": \"2025-23-51\",\n            \"authority\": \"FAA\"\n        }\n    ],\n    \"superseded_by\": null,\n    \"remarks\": \"This emergency AD was prompted by an accident where the left-hand engine and pylon detached from the airplane during takeoff and a determination that additional airplane models are subject to the same unsafe condition. The cause of the detachment is currently under investigation. The unsafe condition could result in loss of continued safe flight and landing. The FAA considers this emergency AD to be an interim action. If final action is later identified, the FAA might consider further rulemaking then.\"\n}\n```"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      }
+    ],
+    "Code in Python (Beta)": [
+      {
+        "json": {
+          "ad_number": "2025-23-53",
+          "authority": "FAA",
+          "issue_date": "2025-11-20",
+          "effective_date": "2025-12-01",
+          "title": "Airworthiness Directives; The Boeing Company Airplanes",
+          "ata_chapter": "54",
+          "raw_applicability_text": "This emergency AD applies to all The Boeing Company airplanes, certificated in any category, as identified in paragraphs (c)(1) through (3) of this emergency AD.\n(1) Model MD-11 and MD-11F airplanes.\n(2) Model MD-10-10F and MD-10-30F airplanes.\n(3) Model DC-10-10, DC-10-10F, DC-10-15, DC-10-30, DC-10-30F (KC-10A and KDC-10), DC-10-40, and DC-10-40F airplanes.",
+          "applicability_rules": [
+            {
+              "aircraft_models": [
+                "MD-11",
+                "MD-11F",
+                "MD-10-10F",
+                "MD-10-30F",
+                "DC-10-10",
+                "DC-10-10F",
+                "DC-10-15",
+                "DC-10-30",
+                "DC-10-30F",
+                "KC-10A",
+                "KDC-10",
+                "DC-10-40",
+                "DC-10-40F"
+              ],
+              "msn_constraints": [],
+              "required_modifications": [],
+              "excluded_if_modifications": [],
+              "required_service_bulletins": [],
+              "excluded_if_service_bulletins": []
+            }
+          ],
+          "supersedes": [
+            {
+              "ad_number": "2025-23-51",
+              "authority": "FAA"
+            }
+          ],
+          "remarks": "This emergency AD was prompted by an accident where the left-hand engine and pylon detached from the airplane during takeoff and a determination that additional airplane models are subject to the same unsafe condition. The cause of the detachment is currently under investigation. The unsafe condition could result in loss of continued safe flight and landing. The FAA considers this emergency AD to be an interim action. If final action is later identified, the FAA might consider further rulemaking then."
+        }
+      }
+    ],
+    "Validate": [
+      {
+        "json": {
+          "valid": true,
+          "message": "Validation successful",
+          "data": {
+            "ad_number": "2025-23-53",
+            "authority": "FAA",
+            "issue_date": "2025-11-20",
+            "effective_date": "2025-12-01",
+            "title": "Airworthiness Directives; The Boeing Company Airplanes",
+            "ata_chapter": "54",
+            "raw_applicability_text": "This emergency AD applies to all The Boeing Company airplanes, certificated in any category, as identified in paragraphs (c)(1) through (3) of this emergency AD.\n(1) Model MD-11 and MD-11F airplanes.\n(2) Model MD-10-10F and MD-10-30F airplanes.\n(3) Model DC-10-10, DC-10-10F, DC-10-15, DC-10-30, DC-10-30F (KC-10A and KDC-10), DC-10-40, and DC-10-40F airplanes.",
+            "applicability_rules": [
+              {
+                "aircraft_models": [
+                  "MD-11",
+                  "MD-11F",
+                  "MD-10-10F",
+                  "MD-10-30F",
+                  "DC-10-10",
+                  "DC-10-10F",
+                  "DC-10-15",
+                  "DC-10-30",
+                  "DC-10-30F",
+                  "KC-10A",
+                  "KDC-10",
+                  "DC-10-40",
+                  "DC-10-40F"
+                ],
+                "msn_constraints": [],
+                "required_modifications": [],
+                "excluded_if_modifications": [],
+                "required_service_bulletins": [],
+                "excluded_if_service_bulletins": [],
+                "manufacturing_date_constraints": null,
+                "flight_hours_constraints": null,
+                "flight_cycles_constraints": null,
+                "notes": null
+              }
+            ],
+            "supersedes": [
+              {
+                "ad_number": "2025-23-51",
+                "authority": "FAA",
+                "ad_id": "FAA-AD-2025-23-51"
+              }
+            ],
+            "superseded_by": null,
+            "remarks": "This emergency AD was prompted by an accident where the left-hand engine and pylon detached from the airplane during takeoff and a determination that additional airplane models are subject to the same unsafe condition. The cause of the detachment is currently under investigation. The unsafe condition could result in loss of continued safe flight and landing. The FAA considers this emergency AD to be an interim action. If final action is later identified, the FAA might consider further rulemaking then.",
+            "ad_id": "FAA-AD-2025-23-53"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Convert PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert PDF": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in Python (Beta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in Python (Beta)": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "abebfd56-413a-40e6-a57a-fec82cbdffa3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46826330996f8286e637a23e4cbb123134038217fd4228b5ebdb19886a0b3928"
+  },
+  "id": "LNhnILD2afZxqHtx",
+  "tags": []
+}
